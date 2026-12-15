@@ -2,6 +2,8 @@
 
 A reusable starting point for delivering software through one conversation. Tell the coordinator what outcome you need. It learns the project, proposes a small change, works in the existing stack and brings back evidence.
 
+> **Direction under review.** The starter is being reshaped into a generic core, a profile contract and one cloud reference profile. See the [factory operating model](docs/factory/operating-model.md) and proposals SF-0005 to SF-0008 in [decisions](docs/adr/README.md). The local helper described below is frozen until that review ends.
+
 The coordinator runs in your coding assistant. This repository provides instructions and an optional local workflow helper. The starter requires no separate service, API key or application framework. Opening a chat with the assistant starts the conversation. Cloning the repository alone does not run code.
 
 ## Start with Claude Code
