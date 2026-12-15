@@ -11,6 +11,7 @@ Save a note when a future contributor would otherwise need to repeat an experime
 
 - [Worksheet review and pilot limits](starter/2026-12-15-platform-autonomy.md) covers the starter itself.
 - [Claude and GitHub capabilities the factory can reuse](starter/2026-12-15-claude-ecosystem-for-the-factory.md) records what the platforms document as of 2026-12-15.
+- [Reference profile stack](starter/2026-12-15-reference-profile-stack.md) compares Rust backend and TypeScript frontend options for the `gcp-rust-ts` profile.
 
 Check all assumptions against your project before adopting them.
 

@@ -21,8 +21,9 @@ These are proposals for the reusable starter. They reserve no product ADR number
 - [SF-0006 · Generic core, profile contract and one reference profile](starter/SF-0006-core-contract-profile.md)
 - [SF-0007 · Agents hold no privileged access](starter/SF-0007-agent-access-tiers.md)
 - [SF-0008 · Stolik pilot before generalising](starter/SF-0008-stolik-pilot.md)
+- [SF-0009 · Stack for the gcp-rust-ts reference profile](starter/SF-0009-reference-profile-stack.md)
 
-SF-0005 to SF-0008 describe the proposed direction summarised in the [factory operating model](../factory/operating-model.md).
+SF-0005 to SF-0009 describe the proposed direction summarised in the [factory operating model](../factory/operating-model.md).
 
 ## Example
 

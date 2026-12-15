@@ -46,7 +46,7 @@ The helper also rebuilds features that already exist:
 | Frontend | TypeScript with server-side rendering |
 | Infrastructure | Terraform |
 
-Choose frameworks and versions after a dated research note.
+Frameworks and versions are proposed in [SF-0009](SF-0009-reference-profile-stack.md).
 
 **4. Bootstrap.** A guided script that a human with admin rights runs once. It creates the cloud projects, budgets, identity federation, the repository with its gates and the error tracking project. Agents never run it.
 
