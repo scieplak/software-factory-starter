@@ -28,5 +28,7 @@ jobs:
       - name: Validate the plugin and the marketplace
         run: |
           npm install --global --ignore-scripts @anthropic-ai/claude-code@2.1.346
+          # Only this package's own installer runs; every other install script stays blocked.
+          node "$(npm root -g)/@anthropic-ai/claude-code/install.cjs"
           claude plugin validate ./plugin
           claude plugin validate .
