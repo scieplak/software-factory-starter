@@ -1,0 +1,7 @@
+# Starter repository. Guardrails and the factory core need the owner's review once pull requests are required.
+/.github/          @scieplak
+/.claude/          @scieplak
+/.claude-plugin/   @scieplak
+/plugin/           @scieplak
+/policies/         @scieplak
+/profiles/         @scieplak

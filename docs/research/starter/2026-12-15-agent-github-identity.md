@@ -10,7 +10,7 @@ The operating model relies on a human approving R2 and R3 changes. If an agent a
 ## Evidence
 
 **Repository.**
-- Private, owned by the personal account `scieplak`. That account is the only collaborator, with the admin role.
+- Private when probed, owned by the personal account `scieplak`. That account is the only collaborator, with the admin role. Made public on 2026-12-16 (see SF-0005).
 - `allow_auto_merge` is off.
 - Rulesets and classic branch protection both return HTTP 403 with this message: "Upgrade to GitHub Pro or make this repository public to enable this feature."
 

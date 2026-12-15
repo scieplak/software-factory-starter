@@ -1,6 +1,6 @@
 # SF-0005 · Use GitHub as the factory control plane
 
-**Proposed · 2026-12-15 · Owner for review: starter owner**
+**Proposed · 2026-12-15, updated 2026-12-16 · Owner for review: starter owner**
 
 ## Context
 
@@ -41,6 +41,22 @@ Before acceptance, run the identity experiment.
 2. If it is the owner's user, show a working separation of author and approver. Candidates are a dedicated machine account, a GitHub App or Claude Approvals.
 
 Until then, agent pull requests cannot be distinguished from the owner's.
+
+### Progress on 2026-12-16
+
+The [identity probes](../../research/starter/2026-12-15-agent-github-identity.md) so far:
+- Local and cloud sessions open pull requests as the owner.
+- Cloud commits are signed as the shared `claude` identity.
+- The Projects thread probe is still open.
+
+**Decided by the owner on 2026-12-16:** the starter repository is public, the cheapest way to get server-side rules. Recorded because these effects persist:
+- The full history is public, including commit author emails. The owner accepted this after the audit. No secrets were found.
+- Anyone can open issues and pull requests. That text reaches agents and is a prompt-injection path. Agents act only on the owner's requests. Workflows give fork pull requests no secrets and need approval to run for every outside contributor.
+- Settings applied:
+  - the default workflow token is read-only and cannot approve pull requests;
+  - secret scanning with push protection, Dependabot alerts and private vulnerability reporting are on;
+  - a ruleset blocks deleting and force-pushing the default branch.
+- **Not yet enforced:** pull request reviews and required checks. Both wait for a CI workflow and for a dedicated GitHub App that opens agent pull requests, so the owner is not the author. Enforcing them earlier would lock the owner out of approving.
 
 ## Revisit
 
