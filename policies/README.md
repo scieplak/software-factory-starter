@@ -10,6 +10,8 @@ Templates for the gates in the [operating model](../docs/factory/operating-model
 | `rulesets/guardrail-paths.json` | Push ruleset | Rejects pushes that touch guardrail files, except from repository admins |
 | [`../plugin/risk/default.json`](../plugin/risk/default.json) | `.factory/risk.json` | Nothing by itself. Agents use it to predict the class and the CI labeler uses it to mark pull requests |
 
+[`github-app.md`](github-app.md) explains how to create the factory's GitHub App, so that agent pull requests are not authored by the approver. Set it up before requiring reviews.
+
 Keep the paths in `CODEOWNERS`, `approvals.yml` and `risk.json` aligned. The starter test suite checks that every high-risk path in the risk rules is also covered by `CODEOWNERS`.
 
 ## Apply
