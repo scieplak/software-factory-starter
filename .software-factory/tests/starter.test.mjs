@@ -172,3 +172,46 @@ test('CLI can resume in a different process and rejects profile edits mid-task',
   put(p, folder + '/project.json', JSON.stringify({ ...profile, name: 'Changed' }));
   assert.equal(cli('status').phase, 'blocked');
 });
+
+test('adoption carries blank templates, preserves host records and discovers component conventions', t => {
+  const p = host(t);
+  const existing = [
+    'packages/store/docs/architecture/decisions/0001-storage.md',
+    'packages/store/docs/architecture/decisions/0002-cache.adoc',
+    'docs/Research/archive/measurement.rst', 'ADRs/previous.mdx',
+    'src/decisions/readme.md', 'research/fetch.py'
+  ];
+  for (const path of existing) {
+    fs.mkdirSync(join(p, path, '..'), { recursive: true });
+    put(p, path, 'Host content');
+  }
+  install(pack, p, true);
+  assert.deepEqual(discover(p).recordLocations, {
+    research: ['docs/Research'],
+    decisions: ['ADRs', 'packages/store/docs/architecture/decisions']
+  });
+  for (const path of existing) assert.equal(get(p, path), 'Host content');
+  for (const name of ['ADR_TEMPLATE.md', 'RESEARCH_TEMPLATE.md']) {
+    assert.equal(get(p, join(folder, name)), get(pack, name));
+  }
+  assert(!exists(p, 'docs/adr'));
+  const child = host(t);
+  install(join(p, folder), child, true);
+  assert(!exists(child, 'docs'));
+  assert.deepEqual(discover(child).recordLocations, { research: [], decisions: [] });
+});
+
+test('scoped records can change during an order and editing them invalidates old checks', t => {
+  const p = host(t, true);
+  const paths = ['docs/adr/0001-ownership.md', 'docs/research/2026-12-15-options.md'];
+  run(p, 'begin', { ...order, paths, goal: 'Draft a decision with evidence', acceptance: ['Sources linked'] });
+  for (const path of paths) {
+    fs.mkdirSync(join(p, path, '..'), { recursive: true });
+    put(p, path, 'Draft');
+  }
+  assert.equal(observe(p).phase, 'verified');
+  put(p, paths[0], 'Proposed. See [evidence](../research/2026-12-15-options.md).');
+  assert.throws(() => run(p, 'finish', { results: ['Sources linked'] }), /stale/);
+  observe(p);
+  assert.equal(run(p, 'finish', { results: ['Sources linked'] }).outcome, 'local-only');
+});

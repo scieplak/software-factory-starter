@@ -29,6 +29,12 @@ JSON
 
 The generated `project.json` sits beside this document. It can be versioned after reviewing it for sensitive information. Never put secrets, private logs, real customer records or full conversations there. Setup refuses to replace an existing profile. Change the profile deliberately between tasks. Keep it small. When adopting in a monorepo, use root-relative commands and paths for the relevant component.
 
+## Finding prior decisions
+
+The `recordLocations` field in `inspect` groups likely research and decision directories. It looks for Markdown, MDX, AsciiDoc and reStructuredText files in matching root folders or under `doc/` and `docs/`, including nested components. It recognizes names like `research`, `adr`, `adrs`, `decisions` and `architecture-decisions`. A directory can contain just a guide. Check the actual records and the host's instructions. Other conventions and external wikis may need manual lookup.
+
+The installer carries blank [research](RESEARCH_TEMPLATE.md) and [ADR](ADR_TEMPLATE.md) templates. It never imports records from the source project. Keep the host's records when removing or updating the pack.
+
 ## Work order
 
 ```sh

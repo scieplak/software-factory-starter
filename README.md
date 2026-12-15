@@ -46,6 +46,18 @@ The installer copies the portable playbook and helper to `.software-factory/`. I
 
 For a library this might mean testing one public function. For a service it might mean checking a response and a failure path. For a data job it might mean comparing a small fixture with expected rows. The coordinator asks about product intent. It infers routine technical details from local evidence.
 
+## What deserves a record?
+
+| Question | Where to keep the answer |
+| --- | --- |
+| What did we learn that another contributor would have to rediscover? | [Research notes](docs/research/README.md) with evidence, limits and a trigger for rechecking |
+| Why did we commit to a consequential design choice? | [Architecture decision records](docs/adr/README.md) with alternatives, consequences and a decision owner |
+| What did this one task change and how did we check it? | The work order, tests or existing review |
+
+The coordinator checks for existing conventions before drafting anything. Both kinds of record are optional. A routine change can finish without either. A proposed ADR needs a real decision from the appropriate owner before anyone treats it as accepted.
+
+Fresh clones include the two guides. In an existing project the installer ships templates inside the pack and leaves the host documentation untouched. The coordinator uses the host's own format and location where available. If none exists, it creates the relevant directory under `docs/` with the first useful record.
+
 ## What lives where
 
 - [Coordinator](.software-factory/COORDINATOR.md) covers the first conversation, ongoing work and handoffs.

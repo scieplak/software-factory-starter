@@ -23,6 +23,16 @@ Infer the project name and working conventions where possible. If there is no st
 
 Summarize the intended user, first useful outcome, constraints and how the result will be checked. Distinguish confirmed facts from proposals. Once there is enough direction, write the sanitized profile through `setup`. Use an observation check if no automated check exists yet. Do not create a dummy passing command. If the request was setup only, report readiness and leave the first implementation pending.
 
+## Reuse what the project already knows
+
+Before planning a consequential change, check the host's documentation conventions and the relevant locations suggested by `inspect`. Read only related decisions and evidence. Follow supersession links and check dates, versions and scope. If an accepted decision conflicts with the request, surface that conflict with a proposed way forward. Do not silently override it.
+
+- Keep a [research note](RESEARCH_TEMPLATE.md) when a finding will be reused, is expensive to reproduce or explains an important uncertainty. Cite the source or experiment and state what would invalidate the result. A recommendation carries no approval.
+- Draft an [architecture decision record](ADR_TEMPLATE.md) for a hard-to-reverse choice, a cross-component contract or a precedent. Use **Proposed** until the authorized decision is recorded. Keep the date, owner and reference for acceptance or rejection. When a replacement is accepted, link it both ways and mark the previous ADR **Superseded**.
+- Prefer project conventions. Defaults are `docs/research/YYYY-MM-DD-short-question.md` and `docs/adr/NNNN-short-title.md`, starting at `0001`. Reuse the relevant document if possible. Avoid copying raw conversations, logs or credentials. Create only the directories you actually need.
+
+Include expected document paths in the agreed scope before `begin`. Complete relevant documentation before the final checks. If a necessary record falls outside the scope, plan it separately. Routine checks and one-off findings belong in the order or review. Never require either kind of record for every change.
+
 ## Work through one order
 
 - Turn an authorized request into a small goal, explicit acceptance examples, a file scope and risk. Run `begin`. Do not ask for a second approval of work already clearly requested. If choices alter behavior, cost or risk, ask the owner before expanding the scope.

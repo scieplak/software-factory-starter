@@ -16,6 +16,7 @@ export const hook = [
 
 const files = [
   '.gitignore', 'COORDINATOR.md', 'DELIVERY.md', 'OPERATIONS.md', 'cli.mjs',
+  'RESEARCH_TEMPLATE.md', 'ADR_TEMPLATE.md',
   'lib/io.mjs', 'lib/discover.mjs', 'lib/install.mjs', 'lib/workflow.mjs'
 ];
 
