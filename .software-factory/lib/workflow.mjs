@@ -27,7 +27,7 @@ function validProfile(input) {
 }
 
 function allowed(path, paths) {
-  if (/(^|\/)(\.git|\.software-factory|AGENTS\.md|\.env(?:\..*)?|\.gitlab-ci\.yml|\.github\/workflows)(\/|$)/i.test(path)) return false;
+  if (/(^|\/)(\.git|\.software-factory|AGENTS(?:\.override)?\.md|CLAUDE(?:\.local)?\.md|\.claude|\.codex|\.mcp\.json|\.env(?:\..*)?|\.gitlab-ci\.yml|\.github\/workflows)(\/|$)/i.test(path)) return false;
   return paths.some(scope => path === scope || path.startsWith(scope + '/'));
 }
 function order(input, root, profileHash) {

@@ -7,3 +7,7 @@
 *.pem
 *.p12
 .DS_Store
+
+# Machine-specific Claude Code preferences
+CLAUDE.local.md
+.claude/settings.local.json

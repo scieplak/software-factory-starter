@@ -7,7 +7,7 @@ The coordinator runs in your coding assistant. This repository provides instruct
 ## Start a new project
 
 1. Clone the starter into a new directory. Keep your original starter clean for the next project.
-2. Open the **new directory** in Codex or another assistant that reads `AGENTS.md`.
+2. Open the **new directory** in Codex, Claude Code or another assistant that reads `AGENTS.md`.
 3. Start the conversation in your language. For example, “Set up this project with me. Help me decide what the first useful outcome should be.”
 
 ```sh
@@ -30,7 +30,17 @@ node .software-factory/cli.mjs install ../existing-project --apply
 
 You can also ask the coordinator in this starter to handle installation by giving it the target path. Then open the **target repository** in a new assistant session and say “Learn this project and set up the coordinator. Keep our conventions and delivery process.”
 
-The installer copies the portable playbook and helper to `.software-factory/`. It creates `AGENTS.md` or appends one marked section to it. It leaves the host README, dependencies, application code, CI, Git history and remotes alone. A repeat install with matching files is a no-op. A different existing pack stops installation. No project profile, order history or sample app is copied.
+The dry run lists changes for both assistants. The installer copies the portable playbook and helper to `.software-factory/`. It creates `AGENTS.md` or appends one marked section to it. It also creates or reuses the Claude Code entry described below. It leaves the host README, dependencies, application code, CI, Git history and remotes alone. A repeat install with matching files is a no-op. A different existing pack stops installation. No project profile, order history or sample app is copied.
+
+## Codex and Claude Code
+
+Both assistants use the same [coordinator](.software-factory/COORDINATOR.md), project profile, risk rules and checks. Start a session in the project root and describe your goal in your preferred language. You can hand off an unfinished order in the same checkout by stopping the first assistant and asking the second to “Resume the current order, check the diff and tell me what remains.” Chat messages and tool permissions do not transfer. Use one writer at a time.
+
+- **Codex** follows `AGENTS.md`. In a fresh clone, **Claude Code** loads that same file via `@AGENTS.md` in [CLAUDE.md](CLAUDE.md). No synchronization step is needed.
+- If the host already has separate Claude instructions, installation preserves them and imports only the shared coordinator. It uses `.claude/CLAUDE.md` when that is the host's only project entry. An existing direct import of the shared file or `AGENTS.md` can be reused. Inspect unusual layouts or indirect imports in the dry run.
+- In a new Claude Code session, run `/context all` and look under **Memory files**. If project instructions are disabled by policy, the starter cannot override that policy. See [Claude Code's project memory and imports](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools).
+
+No global preferences, hooks, permissions or MCP servers are installed. For an older copy of the pack, see [upgrade instructions](.software-factory/OPERATIONS.md#move-or-remove).
 
 ## One loop across stacks
 

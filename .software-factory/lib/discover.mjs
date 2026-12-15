@@ -2,7 +2,7 @@ import { join, basename } from 'node:path';
 import { trackedAndNew, regularFile, folder } from './io.mjs';
 
 const signals = new Set([
-  'AGENTS.md','CONTRIBUTING.md','README.md','CODEOWNERS','package.json','pnpm-lock.yaml',
+  'AGENTS.md','CLAUDE.md','CONTRIBUTING.md','README.md','CODEOWNERS','package.json','pnpm-lock.yaml',
   'package-lock.json','bun.lock','yarn.lock','pyproject.toml','uv.lock','requirements.txt',
   'Pipfile','setup.py','go.mod','Cargo.toml','build.gradle','build.gradle.kts','pom.xml',
   'Gemfile','composer.json','Package.swift','mix.exs','Makefile','Justfile','Taskfile.yml',

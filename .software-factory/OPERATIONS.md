@@ -81,10 +81,12 @@ Report one result per criterion in order. Optional fields are `lesson` and `minu
 
 ## Manual mode
 
-Without Node, copy the starter's `.software-factory/` directory excluding `local/`, `tests/` and `project.json`. Append the starter's marked coordinator section to the host's `AGENTS.md` once. Preserve all existing instructions. Stop on conflicts.
+Without Node, copy the starter's `.software-factory/` directory excluding `local/`, `tests/` and `project.json`. Append the starter's marked coordinator section to the host's `AGENTS.md` once. Preserve all existing instructions. For Claude Code, use the starter's `CLAUDE.md` in a new project or add a standalone `@.software-factory/COORDINATOR.md` import to an existing root `CLAUDE.md`. Use `@../.software-factory/COORDINATOR.md` from `.claude/CLAUDE.md`. Reuse an existing import if present. Stop on conflicts.
 
 The coordinator can follow this playbook directly. Record the same profile in `.software-factory/project.json` and one private order in `.software-factory/local/order.md`. Include goal, risk, scope, criteria, evidence, current revision, open questions and next action. Review changes manually. Invalidate evidence after edits and repeat checks before reporting a local result. The CLI does not import manual orders. Close or reconcile them before switching modes.
 
 ## Move or remove
 
-Install from a clean starter with `node .software-factory/cli.mjs install ../target --apply`. For upgrades compare the portable files and review changes before replacing them. Existing packs are never silently upgraded. To detach, first preserve any profile and private history you want to keep. Remove only the marked coordinator section from the host's `AGENTS.md` and the files created by the installer. Preserve unrelated edits. No registry, installed service or external account needs cleanup.
+Install from a clean starter with `node .software-factory/cli.mjs install ../target --apply`. For upgrades compare the portable files and review changes before replacing them. Existing packs are never silently upgraded. To add Claude Code to a previous installation with no Claude-specific entry, create a root `CLAUDE.md` containing `@AGENTS.md` on its own line. For separate existing instructions, follow the import rules in [Manual mode](#manual-mode). Check the diff and start a fresh session. The project profile and local order stay in place.
+
+To detach, first preserve any profile and private history you want to keep. Remove only the coordinator block marked `software-factory-starter` in `AGENTS.md`, the import marked `software-factory-claude` in the Claude entry if added, and the portable files created by the installer. Keep any pre-existing imports. Preserve unrelated edits. No registry, installed service or external account needs cleanup.

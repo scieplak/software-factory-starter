@@ -215,3 +215,64 @@ test('scoped records can change during an order and editing them invalidates old
   observe(p);
   assert.equal(run(p, 'finish', { results: ['Sources linked'] }).outcome, 'local-only');
 });
+
+test('new projects use the same AGENTS.md entry in Claude Code and Codex', t => {
+  const p = host(t);
+  assert.equal(install(pack, p, false).claude, 'create CLAUDE.md');
+  assert(!exists(p, 'CLAUDE.md'));
+  install(pack, p, true);
+  assert.equal(get(p, 'CLAUDE.md'), get(root, 'CLAUDE.md'));
+  assert.match(get(p, 'CLAUDE.md'), /^@AGENTS\.md$/m);
+  assert.match(get(p, 'AGENTS.md'), /\.software-factory\/COORDINATOR\.md/);
+  assert(discover(p).signals.includes('CLAUDE.md'));
+  assert.equal(install(pack, p, true).status, 'already-installed');
+});
+
+test('Claude instructions keep their own rules and share only the coordinator', t => {
+  for (const hidden of [false, true]) {
+    const p = host(t);
+    const file = hidden ? '.claude/CLAUDE.md' : 'CLAUDE.md';
+    const prefix = hidden ? '../' : '';
+    if (hidden) fs.mkdirSync(join(p, '.claude'));
+    const original = 'Keep host policy.\n```\n@' + prefix + 'AGENTS.md\n```\n';
+    put(p, file, original);
+    put(p, 'AGENTS.md', 'Host-specific Codex policy.');
+    assert.equal(install(pack, p, false).claude, 'append to ' + file);
+    assert.equal(get(p, file), original);
+    install(pack, p, true);
+    const body = get(p, file);
+    assert(body.startsWith(original));
+    assert(body.split('\n').includes('@' + prefix + folder + '/COORDINATOR.md'));
+    if (hidden) assert(!exists(p, 'CLAUDE.md'));
+    assert.equal(install(pack, p, true).status, 'already-installed');
+    assert.equal(get(p, file), body);
+  }
+});
+
+test('existing imports and internal Claude symlinks are reused, unrelated symlinks refused', t => {
+  const p = host(t);
+  const original = '@./AGENTS.md\n\nMy instructions';
+  put(p, 'CLAUDE.md', original);
+  assert.equal(install(pack, p, true).claude, 'reuse CLAUDE.md');
+  assert.equal(get(p, 'CLAUDE.md'), original);
+  const b = host(t);
+  put(b, 'AGENTS.md', 'Shared policy');
+  fs.symlinkSync('AGENTS.md', join(b, 'CLAUDE.md'));
+  assert.equal(install(pack, b, true).claude, 'reuse CLAUDE.md');
+  assert.equal(get(b, 'CLAUDE.md'), get(b, 'AGENTS.md'));
+  const other = host(t);
+  fs.symlinkSync(join(p, 'CLAUDE.md'), join(other, 'CLAUDE.md'));
+  assert.throws(() => install(pack, other, true), /symlink/);
+  assert(!exists(other, folder));
+  assert(!exists(other, 'AGENTS.md'));
+  assert.equal(get(p, 'CLAUDE.md'), original);
+});
+
+test('assistant configuration cannot be a routine implementation target', t => {
+  const p = host(t, true);
+  for (const file of ['CLAUDE.md','.claude/settings.json','CLAUDE.local.md',
+      'src/CLAUDE.md','AGENTS.override.md','.codex/config.toml','.mcp.json']) {
+    assert.equal(run(p, 'begin', { ...order, paths: [file] }).phase, 'blocked');
+    run(p, 'cancel', null, 'Review assistant policy');
+  }
+});

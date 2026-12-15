@@ -20,31 +20,101 @@ const files = [
   'lib/io.mjs', 'lib/discover.mjs', 'lib/install.mjs', 'lib/workflow.mjs'
 ];
 
+const stat = path => fs.lstatSync(path, { throwIfNoEntry: false });
+
+function instruction(root, file) {
+  const path = join(root, file);
+  const existing = stat(path);
+  const original = existing ? regularFile(path) : '';
+  ensure(!original.includes('\u0000') && Buffer.from(original).length === (existing?.size ?? 0),
+    file + ' must be UTF-8 text.');
+  return { path, file, existing, original };
+}
+
+// A fenced example or an inline code span does not load instructions.
+function hasImport(markdown, prefix) {
+  let fence = '';
+  for (const line of markdown.replace(/<!--[\s\S]*?-->/g, '').split(/\r?\n/)) {
+    const marker = line.trimStart().match(/^(`{3,}|~{3,})/)?.[0];
+    if (marker && !fence) { fence = marker; continue; }
+    if (fence) {
+      if (marker?.startsWith(fence)) fence = '';
+      continue;
+    }
+    const words = line.replace(/(`+).*?\1/g, '').split(/\s+/);
+    if (words.some(word => [prefix, './' + prefix].some(p =>
+      word === '@' + p + 'AGENTS.md' || word === '@' + p + folder + '/COORDINATOR.md'))) return true;
+  }
+  return false;
+}
+
+function claudeEntry(root, agents) {
+  let file = 'CLAUDE.md';
+  let prefix = '';
+  if (!stat(join(root, file))) {
+    const hidden = join(root, '.claude');
+    ensure(!stat(hidden) || stat(hidden).isDirectory(), 'Review the .claude path before installing.');
+    if (stat(join(hidden, file))) {
+      file = '.claude/CLAUDE.md';
+      prefix = '../';
+    }
+  }
+  const path = join(root, file);
+  if (stat(path)?.isSymbolicLink()) {
+    ensure(agents.existing && fs.realpathSync(path) === agents.path,
+      'Review the CLAUDE.md symlink before installing.');
+    return { file, path, reuse: true };
+  }
+  const entry = instruction(root, file);
+  if (hasImport(entry.original, prefix)) return { ...entry, reuse: true };
+  ensure(!entry.original.includes('<!-- software-factory-claude:'),
+    'An existing Claude Code hook needs review.');
+  // New checkouts share AGENTS.md. Keep existing Claude-specific instructions
+  // separate from unrelated content the host may already have in AGENTS.md.
+  const shared = entry.existing || /@(?:\.\/)?CLAUDE\.md/.test(agents.original)
+    ? folder + '/COORDINATOR.md' : 'AGENTS.md';
+  entry.block = ['<!-- software-factory-claude:start -->', '@' + prefix + shared,
+    '<!-- software-factory-claude:end -->'].join('\n');
+  return entry;
+}
+
+function appendEntry(entry) {
+  const { existing, original, path, file, block } = entry;
+  if (existing) ensure(regularFile(path) === original, file + ' changed during installation.');
+  const gap = original ? (original.endsWith('\n') ? '\n' : '\n\n') : '';
+  const added = gap + block + '\n';
+  fs.writeFileSync(path, added, { flag: existing ? 'a' : 'wx' });
+  return () => {
+    if (regularFile(path) !== original + added) return;
+    if (existing) fs.truncateSync(path, existing.size);
+    else fs.unlinkSync(path);
+  };
+}
+
 export function install(source, destination, apply) {
   ensure(destination, 'Provide the target Git repository path.');
   const root = fs.realpathSync(resolve(destination));
   validateRoot(root);
   const target = join(root, folder);
-  const entry = join(root, 'AGENTS.md');
-  const existing = fs.lstatSync(entry, { throwIfNoEntry: false });
-  const original = existing ? regularFile(entry) : '';
-  ensure(!original.includes('\u0000') && Buffer.from(original).length === (existing?.size ?? 0),
-    'AGENTS.md must be UTF-8 text.');
+  const agents = { ...instruction(root, 'AGENTS.md'), block: hook };
+  const claude = claudeEntry(root, agents);
   const assets = files.map(file => [file, regularFile(join(source, file))]);
-  const stat = fs.lstatSync(target, { throwIfNoEntry: false });
-  if (stat) {
-    ensure(stat.isDirectory() && fs.lstatSync(join(target,'lib'))?.isDirectory() &&
-      original.includes(hook) && assets.every(([file, body]) => regularFile(join(target, file)) === body),
+  const current = stat(target);
+  if (current) {
+    ensure(current.isDirectory() && stat(join(target, 'lib'))?.isDirectory() &&
+      agents.original.includes(hook) && claude.reuse &&
+      assets.every(([file, body]) => regularFile(join(target, file)) === body),
       'Existing .software-factory/ differs. Nothing overwritten. Compare the files manually.');
     return { status: 'already-installed', root };
   }
-  ensure(!original.includes('<!-- software-factory-starter:'),
+  ensure(!agents.original.includes('<!-- software-factory-starter:'),
     'An existing hook needs review. No files written.');
-  const plan = { root, create: folder + '/', instructions: existing ? 'append to AGENTS.md' : 'create AGENTS.md' };
+  const describe = e => (e.reuse ? 'reuse ' : e.existing ? 'append to ' : 'create ') + e.file;
+  const plan = { root, create: folder + '/', instructions: describe(agents), claude: describe(claude) };
   if (!apply) return { status: 'dry-run', ...plan };
 
-  // Create only new files. A late conflict leaves the host instructions unchanged.
   const created = [];
+  const undo = [];
   fs.mkdirSync(target);
   try {
     fs.mkdirSync(join(target, 'lib'));
@@ -53,11 +123,11 @@ export function install(source, destination, apply) {
       fs.writeFileSync(out, body, { flag: 'wx' });
       created.push(out);
     }
-    const addition = (original ? (original.endsWith('\n') ? '\n' : '\n\n') : '') + hook + '\n';
-    if (existing) ensure(regularFile(entry) === original, 'AGENTS.md changed during installation.');
-    fs.writeFileSync(entry, addition, { flag: existing ? 'a' : 'wx' });
+    undo.push(appendEntry(agents));
+    if (!claude.reuse) undo.push(appendEntry(claude));
     return { status: 'installed', ...plan };
   } catch (e) {
+    for (const restore of undo.reverse()) restore();
     for (const path of created) fs.unlinkSync(path);
     for (const path of [join(target,'lib'), target]) {
       try { fs.rmdirSync(path); } catch { /* Leave unrelated concurrent changes alone. */ }
