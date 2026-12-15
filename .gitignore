@@ -1,0 +1,9 @@
+# New clones only. The installer preserves existing host ignore rules.
+.env
+.env.*
+!.env.example
+!.env.sample
+*.key
+*.pem
+*.p12
+.DS_Store
