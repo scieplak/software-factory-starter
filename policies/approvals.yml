@@ -1,0 +1,18 @@
+# Copy to .claude/approvals.yml in a product repository (Claude Approvals, public beta, Team or Enterprise).
+# Starts in observe mode: it reports what it would decide without blocking. Remove `mode: observe`
+# only after the pilot shows sensible verdicts and agents push under their own identity (SF-0005).
+# Keep paths aligned with .factory/risk.json and CODEOWNERS.
+version: 1
+mode: observe
+rules:
+  - purpose: "Routine changes (R0, R1): Claude approves when its code review passes; otherwise the author and one more person."
+    paths: ["**"]
+    verdict: { claude: comments, seats: 2 }
+    override:
+      - { if: "claude/code_review = pass", verdict: { claude: approves, seats: 0 } }
+  - purpose: "Authentication, money, personal data and schema changes (R2) need one human who is not the author."
+    paths: ["**/auth/**", "**/payments/**", "**/billing/**", "**/personal_data/**", "**/personal-data/**", "**/gdpr/**", "**/migrations/**"]
+    verdict: { claude: comments, seats: [{ count: 1, from: [humans, "!pr/authors"] }] }
+  - purpose: "Guardrails, the pipeline and infrastructure (R2, R3) need one human who is not the author."
+    paths: ["**/.github/**", "**/.claude/**", "**/.factory/**", "infra/**", "**/Dockerfile", "**/Dockerfile.*", "**/CODEOWNERS", "**/REVIEW.md", "**/.gitattributes", "**/.gitmodules"]
+    verdict: { claude: comments, seats: [{ count: 1, from: [humans, "!pr/authors"] }] }

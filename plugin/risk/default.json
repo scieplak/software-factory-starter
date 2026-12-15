@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "default": "R1",
+  "rules": [
+    { "class": "R0", "paths": ["docs/**", "**/*.md"], "reason": "Documentation only" },
+    { "class": "R1", "paths": ["**/Cargo.lock", "**/pnpm-lock.yaml", "**/package-lock.json", "**/package.json", "**/Cargo.toml"], "reason": "Dependency change: security review required" },
+    { "class": "R2", "paths": [".github/**", ".claude/**", "CODEOWNERS", "**/CODEOWNERS", ".factory/**", "infra/**", "**/Dockerfile", "**/Dockerfile.*"], "reason": "Guardrails, pipeline or infrastructure" },
+    { "class": "R2", "paths": ["**/migrations/**"], "reason": "Database schema change" },
+    { "class": "R2", "paths": ["**/auth/**", "**/payments/**", "**/billing/**", "**/personal_data/**", "**/personal-data/**", "**/gdpr/**"], "reason": "Authentication, money or personal data" },
+    { "class": "R3", "paths": ["infra/**/prod/**", "infra/**/production/**", "infra/**/iam/**", ".factory/anonymisation/**"], "reason": "Production infrastructure, access or the anonymisation pipeline" }
+  ]
+}

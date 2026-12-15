@@ -1,0 +1,15 @@
+# Copy to .github/CODEOWNERS in a product repository and replace @OWNER.
+# Guardrails and high-risk paths need a human code owner. Keep this list aligned with .factory/risk.json.
+/.github/                @OWNER
+/.claude/                @OWNER
+/.factory/               @OWNER
+/infra/                  @OWNER
+**/migrations/           @OWNER
+**/auth/                 @OWNER
+**/payments/             @OWNER
+**/billing/              @OWNER
+**/personal_data/        @OWNER
+**/personal-data/        @OWNER
+**/gdpr/                 @OWNER
+**/Dockerfile            @OWNER
+**/Dockerfile.*          @OWNER

@@ -1,0 +1,12 @@
+{
+  "name": "software-factory",
+  "owner": { "name": "Software Factory Starter" },
+  "description": "Plugins for the software factory: agent roles, delivery skills and risk tooling.",
+  "plugins": [
+    {
+      "name": "factory",
+      "source": "./plugin",
+      "description": "Golden delivery loop: intake, delivery with independent tests and verification, delivery reports and risk classification."
+    }
+  ]
+}

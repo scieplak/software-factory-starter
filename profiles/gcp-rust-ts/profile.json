@@ -1,0 +1,63 @@
+{
+  "name": "gcp-rust-ts",
+  "version": "0.1.0",
+  "status": "proposed",
+  "decisions": [
+    "docs/adr/starter/SF-0006-core-contract-profile.md",
+    "docs/adr/starter/SF-0007-agent-access-tiers.md",
+    "docs/adr/starter/SF-0009-reference-profile-stack.md"
+  ],
+  "capabilities": {
+    "build": {
+      "status": "planned",
+      "provides": "Rust API and SvelteKit web images built in CI with locked dependencies, pushed to Artifact Registry by digest with a build provenance attestation.",
+      "runs_on": "ci",
+      "evidence": "Required check `build`; image digests and attestations listed in the release."
+    },
+    "verify": {
+      "status": "planned",
+      "provides": "cargo fmt, clippy, tests with the offline SQLx cache, cargo-deny; prettier, eslint, svelte-check, vitest, Playwright with axe; OpenAPI drift check; tenant isolation test.",
+      "runs_on": "ci",
+      "evidence": "Required check `ci` aggregating all jobs."
+    },
+    "preview": {
+      "status": "planned",
+      "provides": "A Cloud Run revision tag per pull request on a separate preview project with synthetic data, deleted when the pull request closes or after seven days.",
+      "runs_on": "ci",
+      "evidence": "Preview URL commented on the pull request; cleanup job report."
+    },
+    "deploy": {
+      "status": "planned",
+      "provides": "A merge to the default branch deploys to staging. A human-created release tag deploys to production as a canary, then full traffic when SLO burn stays within budget.",
+      "runs_on": "cloud",
+      "needs_github": true,
+      "evidence": "Deployment history in Cloud Run; release notes linking the tag."
+    },
+    "rollback": {
+      "status": "planned",
+      "provides": "Shift traffic to the previous Cloud Run revision with a documented gcloud command or the console. Database changes follow expand and contract, so the previous revision stays compatible.",
+      "runs_on": "human",
+      "needs_model": false,
+      "needs_github": false,
+      "evidence": "Runbook and a game day recording the time to restore."
+    },
+    "health": {
+      "status": "planned",
+      "provides": "Cloud Monitoring SLOs for availability and latency, uptime checks, Sentry for errors with personal data scrubbed, structured logs with trace ids.",
+      "runs_on": "cloud",
+      "evidence": "SLO dashboard and an alert routed to triage."
+    },
+    "data_safety": {
+      "status": "planned",
+      "provides": "Cloud SQL automated backups with point-in-time recovery, a scheduled restore test, and an anonymisation pipeline producing the only production-derived data agents can read.",
+      "runs_on": "cloud",
+      "evidence": "Restore test report; anonymisation tests proving no direct identifiers leave production."
+    },
+    "dependencies": {
+      "status": "planned",
+      "provides": "Dependabot for Cargo, pnpm, Docker and Actions with a release-age delay; cargo-deny and pnpm audit in CI; base images pinned by digest.",
+      "runs_on": "ci",
+      "evidence": "Dependabot configuration and the `ci` check's audit jobs."
+    }
+  }
+}

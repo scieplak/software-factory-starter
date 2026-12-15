@@ -2,7 +2,14 @@
 
 A reusable starting point for delivering software through one conversation. Tell the coordinator what outcome you need. It learns the project, proposes a small change, works in the existing stack and brings back evidence.
 
-> **Direction under review.** The starter is being reshaped into a generic core, a profile contract and one cloud reference profile. See the [factory operating model](docs/factory/operating-model.md) and proposals SF-0005 to SF-0008 in [decisions](docs/adr/README.md). The local helper described below is frozen until that review ends.
+> **Direction under review.** The starter is being reshaped into a generic core, a profile contract and one cloud reference profile. See the [factory operating model](docs/factory/operating-model.md) and proposals SF-0005 to SF-0009 in [decisions](docs/adr/README.md). The local helper described below is frozen until that review ends.
+>
+> The first draft of the new core is in place:
+> - [`plugin/`](plugin/) holds the Claude Code plugin with the agent roles, the `intake`, `deliver` and `report` skills, and the `factory-risk` classifier.
+> - [`policies/`](policies/README.md) holds `CODEOWNERS`, rulesets and a Claude Approvals template.
+> - [`profiles/`](profiles/README.md) holds the contract schema and the `gcp-rust-ts` manifest.
+>
+> Install the plugin with `/plugin install factory --marketplace scieplak/software-factory-starter`. Check the core with `node --test tests/factory/*.test.mjs`.
 
 The coordinator runs in your coding assistant. This repository provides instructions and an optional local workflow helper. The starter requires no separate service, API key or application framework. Opening a chat with the assistant starts the conversation. Cloning the repository alone does not run code.
 

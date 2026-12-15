@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/scieplak/software-factory-starter/profiles/contract.schema.json",
+  "title": "Factory profile",
+  "description": "A profile declares how it provides each capability of the profile contract (SF-0006).",
+  "type": "object",
+  "required": ["name", "version", "status", "decisions", "capabilities"],
+  "additionalProperties": false,
+  "properties": {
+    "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "version": { "type": "string" },
+    "status": { "enum": ["proposed", "pilot", "accepted", "retired"] },
+    "decisions": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["build", "verify", "preview", "deploy", "rollback", "health", "data_safety", "dependencies"],
+      "patternProperties": {
+        "^[a-z_]+$": {
+          "type": "object",
+          "required": ["status", "provides", "runs_on", "evidence"],
+          "additionalProperties": false,
+          "properties": {
+            "status": { "enum": ["planned", "implemented", "verified"] },
+            "provides": { "type": "string", "minLength": 10 },
+            "runs_on": { "enum": ["ci", "cloud", "human"] },
+            "needs_model": { "type": "boolean" },
+            "needs_github": { "type": "boolean" },
+            "evidence": { "type": "string", "description": "How a reviewer can see the capability work: a check name, a runbook or a game day. Required before status verified." }
+          }
+        }
+      }
+    }
+  }
+}

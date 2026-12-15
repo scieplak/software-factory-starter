@@ -1,0 +1,9 @@
+{
+  "name": "factory",
+  "version": "0.1.0",
+  "description": "Golden delivery loop for the software factory: agent roles, intake, delivery, delivery reports and diff-based risk classification.",
+  "author": { "name": "Software Factory Starter" },
+  "repository": "https://github.com/scieplak/software-factory-starter",
+  "license": "UNLICENSED",
+  "keywords": ["delivery", "agents", "risk", "verification"]
+}
