@@ -56,6 +56,19 @@ No global preferences, hooks, permissions or MCP servers are installed. For an o
 
 For a library this might mean testing one public function. For a service it might mean checking a response and a failure path. For a data job it might mean comparing a small fixture with expected rows. The coordinator asks about product intent. It infers routine technical details from local evidence.
 
+## Start with the platform boundary
+
+The first rehearsal uses synthetic inputs and an offline test. The next step is a disposable preview with an owner, quota and expiry. See the [DevOps responsibilities and access matrix](.software-factory/PLATFORM.md), the [critical review of the two worksheets](docs/research/starter/2026-12-15-platform-autonomy.md) and [starter decisions](docs/adr/README.md).
+
+```sh
+node .software-factory/cli.mjs route check sandbox R1
+node .software-factory/cli.mjs route provision preview R1
+node .software-factory/cli.mjs route provision production R1
+node .software-factory/cli.mjs route deploy production R1
+```
+
+These commands explain who should act, even before project setup. The third example escalates to R3 despite the R1 label. The fourth requires release review. Every route is advisory. No cloud API is called.
+
 ## What deserves a record?
 
 | Question | Where to keep the answer |
@@ -78,9 +91,9 @@ Fresh clones include the two guides. In an existing project the installer ships 
 
 ## Requirements and boundaries
 
-The helper and installer use **Git and Node.js 20+** with built-in modules only. Your application does not need Node. Without Node, the coordinator can use the manual workflow in [Operations](.software-factory/OPERATIONS.md#manual-mode). No package installation is needed for the starter.
+The helper and installer use **Git and Node.js 20+** with built-in modules only. Your application does not need Node. Without Node, the coordinator can use the manual workflow in [Operations](.software-factory/OPERATIONS.md#manual-mode). The helper uses no third-party packages. Executable project checks require a local Docker Engine with Linux containers and an approved, already available digest-pinned image. See [offline checks and profile migration](.software-factory/OPERATIONS.md#offline-checks).
 
-The default finish line is **locally verified work**. No command in the helper directly merges branches, provisions infrastructure, deploys to production or sends a message. The coordinator must review project commands before invoking them. They run with the current user's permissions. The helper is a coordination aid, not a sandbox, an identity provider or an independent approval system. Production permissions and mandatory reviews belong in the host's protected tooling.
+The default finish line is **locally verified work**. No command in the helper directly merges branches, provisions infrastructure, deploys to production or sends a message. The coordinator reviews the command and inputs before testing. Only the command runs inside the offline sandbox. The assistant and the launcher retain their host permissions. An agent with direct access to Docker can bypass the helper. Use a separate trusted launcher and isolated workspace for untrusted code. Production permissions and mandatory reviews belong in the host's protected tooling.
 
 ## Verify the starter
 
@@ -90,3 +103,9 @@ node --test .software-factory/tests/*.test.mjs
 ```
 
 An unused starter reports `needs-setup`. Tests run in temporary Git repositories. The installer leaves the starter's own tests out of host projects.
+
+To exercise the real boundary from a trusted starter checkout, supply the repository digest of an approved local Node Linux image with no declared volumes. This optional smoke test creates two short-lived containers and checks a deliberate failure, host isolation and a successful local finish.
+
+```sh
+node .software-factory/tests/sandbox-smoke.mjs "$REVIEWED_NODE_IMAGE"
+```

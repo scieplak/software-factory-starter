@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { install, hook } from '../lib/install.mjs';
 import { discover } from '../lib/discover.mjs';
 import { folder } from '../lib/io.mjs';
+import { checkRunner, runnerVersion } from '../lib/sandbox.mjs';
 import { workflow } from '../lib/workflow.mjs';
 
 const pack = fileURLToPath(new URL('../', import.meta.url));
@@ -36,6 +37,7 @@ const profile = {
 const order = {
   goal: 'Write title', risk: 'R1', paths: ['title.txt'], acceptance: ['Readable heading']
 };
+const sandbox = { image: 'node@sha256:' + 'a'.repeat(64), inputs: ['check.cjs'] };
 const end = { results: ['Heading readable'] };
 const observe = p => run(p, 'observe', null, 'read', 'A heading was visible.');
 
@@ -132,9 +134,14 @@ test('scope, sensitive changes and high risk stop the usual path', t => {
 test('command checks demand explicit matching arguments, reject fake notes and changed files', t => {
   const p = host(t);
   install(pack, p, true);
-  const cmd = [process.execPath, 'check.cjs'];
+  const cmd = ['node', 'check.cjs'];
+  // Simulate a concurrent host edit. The real container has no checkout mount.
+  t.mock.method(checkRunner, 'run', () => {
+    put(p, 'title.txt', 'B');
+    return { runner: runnerVersion };
+  });
   put(p, 'check.cjs', 'require("node:fs").writeFileSync("title.txt", "B")');
-  run(p, 'setup', { ...profile, checks: [{ id: 'run', command: cmd }] });
+  run(p, 'setup', { ...profile, checks: [{ id: 'run', command: cmd, sandbox }] });
   run(p, 'begin', order);
   assert.throws(() => run(p, 'observe', null, 'run', 'passed'));
   assert.throws(() => run(p, 'check', null, 'run', '--', 'other'));
@@ -148,8 +155,9 @@ test('command checks demand explicit matching arguments, reject fake notes and c
 test('failures are bounded and cancel preserves work', t => {
   const p = host(t);
   install(pack, p, true);
-  const cmd = [process.execPath, '-e', 'process.exit(1)'];
-  run(p, 'setup', { ...profile, checks: [{ id: 'broken', command: cmd }] });
+  const cmd = ['node', 'check.cjs'];
+  t.mock.method(checkRunner, 'run', () => { throw new Error('Rejected test case'); });
+  run(p, 'setup', { ...profile, checks: [{ id: 'broken', command: cmd, sandbox }] });
   run(p, 'begin', order);
   for (let i = 0; i < 3; i++)
     assert.throws(() => run(p, 'check', null, 'broken', '--', ...cmd), /Check failed/);

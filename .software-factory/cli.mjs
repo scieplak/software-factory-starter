@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import { dirname } from 'node:path';
+import { route } from './lib/route.mjs';
 import { discover } from './lib/discover.mjs';
 import { install } from './lib/install.mjs';
 import { workflow } from './lib/workflow.mjs';
@@ -14,6 +15,7 @@ const help = [
   'node .software-factory/cli.mjs install ../target [--apply]',
   'node .software-factory/cli.mjs inspect | status | history',
   'node .software-factory/cli.mjs setup | begin | finish      (JSON on stdin)',
+  'node .software-factory/cli.mjs route OPERATION TARGET RISK    (advisory only)',
   'node .software-factory/cli.mjs check ID -- COMMAND [ARG...]',
   'node .software-factory/cli.mjs observe ID "observed result"',
   'node .software-factory/cli.mjs cancel "reason"',
@@ -24,6 +26,10 @@ function main() {
   if (op === 'install') {
     ensure(args.length === 1 || (args.length === 2 && args[1] === '--apply'), help);
     return install(source, args[0], args[1] === '--apply');
+  }
+  if (op === 'route') {
+    ensure(args.length === 3, help);
+    return route(...args);
   }
   if (op === 'inspect') return discover(root);
   ensure(['setup','begin','check','observe','cancel','status','history','finish'].includes(op), help);

@@ -11,3 +11,13 @@
 # Machine-specific Claude Code preferences
 CLAUDE.local.md
 .claude/settings.local.json
+
+# Local infrastructure state and variable values
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+*.plan
+crash.log

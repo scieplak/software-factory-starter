@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { spawnSync } from 'node:child_process';
+import { checkRunner, sandboxSpec, runnerVersion } from './sandbox.mjs';
 import { regularFile, ensure, sha, snapshot, folder, atomicJSON, serialized, validateRoot } from './io.mjs';
 
 const line = x => typeof x === 'string' && x.trim() && x.length <= 2000;
@@ -21,12 +21,14 @@ function validProfile(input) {
       return { id: c.id, observe: c.observe };
     }
     ensure(lines(c.command), 'Use a nonempty argument array for the command.');
-    return { id: c.id, command: c.command };
+    return { id: c.id, command: c.command, sandbox: sandboxSpec(c.sandbox) };
   });
   return { name, purpose, audience, firstOutcome, constraints, checks: normalized };
 }
 
 function allowed(path, paths) {
+  if (/(^|\/)(\.aws|\.azure|\.kube|\.docker|\.terraform|\.npmrc|\.github\/actions|Dockerfile(?:\..*)?)(\/|$)|\.(pem|key|p12|pfx|plan)$/i.test(path)) return false;
+  if (/(^|\/)(infra|infrastructure|deploy|terraform|k8s|helm|environments|cloudbuild\.ya?ml)(\/|$)|\.(tf|tfvars|tfstate|tfplan|hcl)(\..*)?$/i.test(path)) return false;
   if (/(^|\/)(\.git|\.software-factory|AGENTS(?:\.override)?\.md|CLAUDE(?:\.local)?\.md|\.claude|\.codex|\.mcp\.json|\.env(?:\..*)?|\.gitlab-ci\.yml|\.github\/workflows)(\/|$)/i.test(path)) return false;
   return paths.some(scope => path === scope || path.startsWith(scope + '/'));
 }
@@ -48,7 +50,8 @@ function assess(root, task, profile) {
     .filter(p => task.base[p] !== now[p]);
   const outside = changed.filter(path => !allowed(path, task.paths));
   const digest = sha(JSON.stringify(now));
-  const pending = profile.checks.filter(c => task.proof[c.id]?.digest !== digest).map(c => c.id);
+  const pending = profile.checks.filter(c => task.proof[c.id]?.digest !== digest ||
+    (c.command && task.proof[c.id]?.runner !== runnerVersion)).map(c => c.id);
   return { digest, changed, outside, pending };
 }
 
@@ -136,21 +139,24 @@ export function workflow(root, action, args, data) {
     // Re-running a check invalidates the old proof, even if the process is interrupted.
     delete task.proof[key];
     save();
+    let execution;
     if (action === 'check') {
-      const result = spawnSync(rest[1], rest.slice(2), {
-        cwd: root, shell: false, stdio: ['ignore', 'inherit', 'inherit'], timeout: 300000
-      });
-      if (result.status !== 0 || result.error) {
+      try {
+        const files = snapshot(root);
+        ensure(sha(JSON.stringify(files)) === before.digest, 'Files changed before the sandbox check.');
+        execution = checkRunner.run(root, check, files);
+        ensure(execution.runner === runnerVersion, 'Missing sandbox receipt.');
+      } catch (error) {
         task.failures++;
         if (task.failures >= 3) task.blocked = 'Three failed checks. Review the cause before starting a new order.';
         save();
-        throw new Error('Check failed: ' + key + ' (' + (result.error?.code || result.signal || result.status) + ').');
+        throw new Error('Check failed: ' + key + '. ' + error.message);
       }
     }
     const after = status();
     ensure(!after.blocked && before.digest === after.digest,
       'Files changed during verification. Review the worktree and repeat the check.');
-    task.proof[key] = { at: time(), digest: after.digest, kind: action, note };
+    task.proof[key] = { at: time(), digest: after.digest, kind: action, note, ...execution };
     save();
     return status();
   });

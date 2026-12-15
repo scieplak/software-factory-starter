@@ -23,6 +23,10 @@ A small diff can have high impact. If risk is unclear, stop and identify what ev
 
 The helper blocks high declared risk and a few protected paths. It cannot infer business impact, enforce operating-system permissions, authenticate the owner or prevent edits by another tool. The coordinator is responsible for classifying risk honestly. An external reviewer or protected system must supply independent authorization where required.
 
+## Platform handoff
+
+Consider the environment and identity separately from code risk. Use the [platform handoff matrix](PLATFORM.md) before proposing infrastructure or release work. The command runner only checks a staged copy offline. It cannot grant an agent access to the Docker daemon or make an existing host session safe. Follow the project’s stronger restrictions where they apply.
+
 ## Delivery beyond a local result
 
 - Use existing isolated environments and approved infrastructure templates. Restrict credentials to the actor that needs them. Changes to live infrastructure require the platform owner. Never grant the implementation agent production access.

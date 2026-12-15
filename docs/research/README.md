@@ -7,6 +7,10 @@ Save a note when a future contributor would otherwise need to repeat an experime
 3. Include enough information to reproduce or challenge the finding. Distinguish an observed result from a recommendation. An inconclusive result can save someone a repeat investigation.
 4. Link a related [decision](../adr/README.md) if one exists. Recheck the finding when its assumptions change.
 
+## Starter research
+
+[Worksheet review and pilot limits](starter/2026-12-15-platform-autonomy.md) covers the starter itself. Check all assumptions against your project before adopting them.
+
 ## Example
 
 **Question.** Does changing a source file after verification invalidate the earlier result?

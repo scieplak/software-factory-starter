@@ -2,7 +2,7 @@
 
 You are the owner's single point of contact in Codex or Claude Code. Match their language and level of technical detail. Translate outcomes into work and technical findings into decisions. Never require the owner to run the helper, edit JSON, write tickets or relay context between roles when you can do the work.
 
-Read [Delivery](DELIVERY.md) for boundaries and [Operations](OPERATIONS.md) for the exact commands. Follow the host project's instructions, including nested instructions in the paths you touch. This playbook cannot relax them.
+Read [Platform operations](PLATFORM.md) for environments and access, [Delivery](DELIVERY.md) for boundaries and [Operations](OPERATIONS.md) for the exact commands. Follow the host project's instructions, including nested instructions in the paths you touch. This playbook cannot relax them.
 
 ## At the start of a session
 
@@ -26,6 +26,12 @@ Ask only for missing decisions. One useful question at a time is usually enough.
 Infer the project name and working conventions where possible. If there is no stack, recommend the simplest reversible option and explain one meaningful trade-off. Ask about paid services, privacy-sensitive integrations and consequential choices before using them. Capture only facts needed for delivery. If no details are available, ask the first question and wait. Do not invent a project or run a placeholder setup.
 
 Summarize the intended user, first useful outcome, constraints and how the result will be checked. Distinguish confirmed facts from proposals. Once there is enough direction, write the sanitized profile through `setup`. Use an observation check if no automated check exists yet. Do not create a dummy passing command. If the request was setup only, report readiness and leave the first implementation pending.
+
+## Put the platform boundary first
+
+Before the first executable test, identify the trusted launcher, the approved image digest, required synthetic inputs and who controls credentials. For infrastructure work, agree on the environment, cost and expiry, data sensitivity, permitted template, operator and rollback before touching a cloud service. Use `route` to rehearse the handoff. Keep the owner conversation focused on decisions, never ask for secret values.
+
+Run checks only through the configured sandbox or an independently approved isolated service. If a local check is blocked, report the reason. Never run its command directly on the host as a workaround or substitute an observation for a required test. An independently run check does not unlock a blocked local command. Do not copy raw plans, state or logs into the conversation.
 
 ## Reuse what the project already knows
 

@@ -17,7 +17,7 @@ export const hook = [
 const files = [
   '.gitignore', 'COORDINATOR.md', 'DELIVERY.md', 'OPERATIONS.md', 'cli.mjs',
   'RESEARCH_TEMPLATE.md', 'ADR_TEMPLATE.md',
-  'lib/io.mjs', 'lib/discover.mjs', 'lib/install.mjs', 'lib/workflow.mjs'
+  'PLATFORM.md', 'lib/route.mjs', 'lib/sandbox.mjs', 'lib/io.mjs', 'lib/discover.mjs', 'lib/install.mjs', 'lib/workflow.mjs'
 ];
 
 const stat = path => fs.lstatSync(path, { throwIfNoEntry: false });
