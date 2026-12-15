@@ -1,9 +1,10 @@
 <!-- software-factory-starter:start -->
 ## Software Factory Coordinator
 
-Use .software-factory/COORDINATOR.md as the delivery playbook. Read it at the start of each session.
+Read .software-factory/COORDINATOR.md at the start of each session.
+@.software-factory/COORDINATOR.md
 Speak the user’s language. The coordinator is the sole interface for product work.
-If the project has no profile, inspect the repository and guide setup in conversation.
+Keep discussions, hypothetical examples and planning read-only. Setup does not authorize implementation.
 Respect existing project instructions and required reviews. Never weaken them.
-Direct questions can be answered without starting a work order.
+For an authorized new project, inspect the repository and guide setup in conversation.
 <!-- software-factory-starter:end -->

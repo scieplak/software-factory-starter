@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { addSkills, skillPlan } from './claude.mjs';
 import { join, resolve } from 'node:path';
 import { ensure, folder, regularFile, validateRoot } from './io.mjs';
 
@@ -6,18 +7,19 @@ export const hook = [
   '<!-- software-factory-starter:start -->',
   '## Software Factory Coordinator',
   '',
-  'Use .software-factory/COORDINATOR.md as the delivery playbook. Read it at the start of each session.',
+  'Read .software-factory/COORDINATOR.md at the start of each session.',
+  '@.software-factory/COORDINATOR.md',
   'Speak the user’s language. The coordinator is the sole interface for product work.',
-  'If the project has no profile, inspect the repository and guide setup in conversation.',
+  'Keep discussions, hypothetical examples and planning read-only. Setup does not authorize implementation.',
   'Respect existing project instructions and required reviews. Never weaken them.',
-  'Direct questions can be answered without starting a work order.',
+  'For an authorized new project, inspect the repository and guide setup in conversation.',
   '<!-- software-factory-starter:end -->'
 ].join('\n');
 
 const files = [
   '.gitignore', 'COORDINATOR.md', 'DELIVERY.md', 'OPERATIONS.md', 'cli.mjs',
   'RESEARCH_TEMPLATE.md', 'ADR_TEMPLATE.md',
-  'PLATFORM.md', 'lib/route.mjs', 'lib/sandbox.mjs', 'lib/io.mjs', 'lib/discover.mjs', 'lib/install.mjs', 'lib/workflow.mjs'
+  'PLATFORM.md', 'CLAUDE_PROJECT.md', 'CLAUDE_CODE.md', 'lib/claude.mjs', 'lib/route.mjs', 'lib/sandbox.mjs', 'lib/io.mjs', 'lib/discover.mjs', 'lib/install.mjs', 'lib/workflow.mjs'
 ];
 
 const stat = path => fs.lstatSync(path, { throwIfNoEntry: false });
@@ -98,6 +100,7 @@ export function install(source, destination, apply) {
   const target = join(root, folder);
   const agents = { ...instruction(root, 'AGENTS.md'), block: hook };
   const claude = claudeEntry(root, agents);
+  const skills = skillPlan(root);
   const assets = files.map(file => [file, regularFile(join(source, file))]);
   const current = stat(target);
   if (current) {
@@ -105,12 +108,13 @@ export function install(source, destination, apply) {
       agents.original.includes(hook) && claude.reuse &&
       assets.every(([file, body]) => regularFile(join(target, file)) === body),
       'Existing .software-factory/ differs. Nothing overwritten. Compare the files manually.');
-    return { status: 'already-installed', root };
+    ensure(!skills.some(s => s.action === 'create'), 'Missing Claude skill. Compare the starter before restoring it.');
+    return { status: 'already-installed', root, skills };
   }
   ensure(!agents.original.includes('<!-- software-factory-starter:'),
     'An existing hook needs review. No files written.');
   const describe = e => (e.reuse ? 'reuse ' : e.existing ? 'append to ' : 'create ') + e.file;
-  const plan = { root, create: folder + '/', instructions: describe(agents), claude: describe(claude) };
+  const plan = { root, create: folder + '/', instructions: describe(agents), claude: describe(claude), skills };
   if (!apply) return { status: 'dry-run', ...plan };
 
   const created = [];
@@ -123,6 +127,7 @@ export function install(source, destination, apply) {
       fs.writeFileSync(out, body, { flag: 'wx' });
       created.push(out);
     }
+    addSkills(root, skills, undo);
     undo.push(appendEntry(agents));
     if (!claude.reuse) undo.push(appendEntry(claude));
     return { status: 'installed', ...plan };

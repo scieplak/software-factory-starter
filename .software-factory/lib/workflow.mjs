@@ -1,8 +1,9 @@
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { checkRunner, sandboxSpec, runnerVersion } from './sandbox.mjs';
-import { regularFile, ensure, sha, snapshot, folder, atomicJSON, serialized, validateRoot } from './io.mjs';
+import { regularFile, ensure, sha, snapshot, folder, atomicJSON, serialized, readState, validateRoot } from './io.mjs';
 
 const line = x => typeof x === 'string' && x.trim() && x.length <= 2000;
 const lines = a => Array.isArray(a) && a.length && a.every(line);
@@ -67,16 +68,46 @@ function summarize(root, state, profile, profileHash) {
   return { phase, profile, card, ...view, blocked };
 }
 
+function handoff(root, status) {
+  const head = spawnSync('git', ['-C', root, 'rev-parse', '--verify', '--quiet', 'HEAD'],
+    { encoding: 'utf8', env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' } });
+  ensure(head.status === 0 || head.status === 1, 'Cannot inspect the current Git revision.');
+  const result = {
+    phase: status.phase,
+    head: head.status === 0 ? head.stdout.trim() : null,
+    authority: 'Context only. No approval or proof transfers. Verify the candidate again.'
+  };
+  if (!status.card) return { ...result, active: false };
+  // No free text, logs, file names, commands, environment values or proof notes.
+  const { id, risk, acceptance, paths } = status.card;
+  return { ...result, active: true, id, risk, digest: status.digest,
+    criteriaCount: acceptance.length, scopeCount: paths.length,
+    changedCount: status.changed.length, outsideCount: status.outside.length,
+    pending: status.pending, blocked: status.blocked };
+}
+
 export function workflow(root, action, args, data) {
   validateRoot(root);
   const workspace = join(root, folder);
   const path = join(workspace, 'project.json');
-  if (action === 'status' && !fs.existsSync(path))
-    return { phase: 'needs-setup', next: 'Inspect the repository and ask the owner about the first outcome.' };
+  if (action === 'status' || action === 'handoff') {
+    ensure(args.length === 0, 'This command takes no arguments.');
+    const state = readState(workspace);
+    let status;
+    if (fs.lstatSync(path, { throwIfNoEntry: false })) {
+      const raw = regularFile(path);
+      status = summarize(root, state, validProfile(JSON.parse(raw)), sha(raw));
+    } else {
+      ensure(!state.active, 'Active work order has lost its profile. Recover it before continuing.');
+      status = { phase: 'needs-setup', next: 'Inspect the repository and ask the owner about the first outcome.' };
+    }
+    return action === 'handoff' ? handoff(root, status) : status;
+  }
 
   return serialized(workspace, (state, save) => {
     if (action === 'setup') {
       ensure(!fs.lstatSync(path, { throwIfNoEntry: false }), 'A project profile already exists. Review it before editing.');
+      ensure(!state.active, 'Active work order has lost its profile. Recover it before continuing.');
       const profile = validProfile(data);
       atomicJSON(path, profile);
       return { phase: 'ready', profile };
@@ -95,7 +126,6 @@ export function workflow(root, action, args, data) {
     const profile = validProfile(JSON.parse(raw));
     const hash = sha(raw);
     const status = () => summarize(root, state, profile, hash);
-    if (action === 'status') return status();
     if (action === 'begin') {
       ensure(!state.active, 'An order is already open. Resume or explicitly cancel it.');
       state.active = order(data, root, hash);

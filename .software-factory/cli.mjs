@@ -13,7 +13,7 @@ const [op = 'help', ...args] = process.argv.slice(2);
 const help = [
   'Software Factory Starter',
   'node .software-factory/cli.mjs install ../target [--apply]',
-  'node .software-factory/cli.mjs inspect | status | history',
+  'node .software-factory/cli.mjs inspect | status | handoff | history',
   'node .software-factory/cli.mjs setup | begin | finish      (JSON on stdin)',
   'node .software-factory/cli.mjs route OPERATION TARGET RISK    (advisory only)',
   'node .software-factory/cli.mjs check ID -- COMMAND [ARG...]',
@@ -32,7 +32,7 @@ function main() {
     return route(...args);
   }
   if (op === 'inspect') return discover(root);
-  ensure(['setup','begin','check','observe','cancel','status','history','finish'].includes(op), help);
+  ensure(['setup','begin','check','observe','cancel','status','handoff','history','finish'].includes(op), help);
   const input = ['setup','begin','finish'].includes(op);
   ensure(!input || !process.stdin.isTTY, 'Expected one JSON object on stdin. See OPERATIONS.md.');
   return workflow(root, op, args, input ? JSON.parse(fs.readFileSync(0, 'utf8')) : null);

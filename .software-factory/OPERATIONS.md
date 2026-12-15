@@ -92,6 +92,18 @@ node .software-factory/cli.mjs history
 
 Report one result per criterion in order. Optional fields are `lesson` and `minutes` (known human time, including failed attempts). A finish records a local result. It never signs off for the owner, commits, merges or deploys.
 
+## Switch checkouts
+
+```sh
+node .software-factory/cli.mjs handoff
+```
+
+This read-only summary reports the current Git HEAD, local phase and whether an order is active. For an active order it adds the order ID, worktree digest, risk, counts, pending check IDs and any blocker. HEAD can be null before the first commit. A digest covers local modifications and cannot move those files. Check IDs and revision metadata may be private. Review the summary before sharing it with an authorized recipient.
+
+Add a short, sanitized brief in the approved issue or conversation. Include the intended result, permitted paths, acceptance examples, branch or reviewed change reference and the next decision. Never attach `local/state.json`. No helper sends this summary, changes a remote, grants access or imports the previous proof.
+
+In the receiving checkout, verify the project and the actual candidate, then run `status`. If no local order exists, use the authorized brief to start a new one and rerun checks. Do not treat a remote claim of success as an observation. A missing profile needs review before setup. A blocked order requires resolution with the responsible owner, even across sessions.
+
 ## Resume and recover
 
 - `status` returns the active order, changed paths, pending checks, evidence and any block. One local order runs at a time. Finish requires all configured checks for the same worktree fingerprint. The helper hashes the contents and executable bits of tracked and non-ignored new files. It excludes private coordinator state. It does not cover ignored artifacts, remote dependencies, the Git index as a separate version, or live infrastructure. Submodules and special files need manual review. For large repositories use manual mode if a full scan is impractical.
@@ -101,12 +113,12 @@ Report one result per criterion in order. Optional fields are `lesson` and `minu
 
 ## Manual mode
 
-Without Node, copy the starter's `.software-factory/` directory excluding `local/`, `tests/` and `project.json`. Append the starter's marked coordinator section to the host's `AGENTS.md` once. Preserve all existing instructions. For Claude Code, use the starter's `CLAUDE.md` in a new project or add a standalone `@.software-factory/COORDINATOR.md` import to an existing root `CLAUDE.md`. Use `@../.software-factory/COORDINATOR.md` from `.claude/CLAUDE.md`. Reuse an existing import if present. Stop on conflicts.
+Without Node, copy the starter's `.software-factory/` directory excluding `local/`, `tests/` and `project.json`. Append the starter's marked coordinator section to the host's `AGENTS.md` once. Preserve all existing instructions. For Claude Code, use the starter's `CLAUDE.md` in a new project or add a standalone `@.software-factory/COORDINATOR.md` import to an existing root `CLAUDE.md`. Use `@../.software-factory/COORDINATOR.md` from `.claude/CLAUDE.md`. Reuse an existing import if present. For optional Claude shortcuts copy only the reviewed `.claude/skills/factory/SKILL.md` and `.claude/skills/factory-plan/SKILL.md` into unused names. Preserve existing host commands. Stop on conflicts.
 
 The coordinator can follow this playbook directly. Record the same profile in `.software-factory/project.json` and one private order in `.software-factory/local/order.md`. Include goal, risk, scope, criteria, evidence, current revision, open questions and next action. Review changes manually. Invalidate evidence after edits and repeat checks before reporting a local result. Manual mode supplies no sandbox. Only use independently isolated checks and flag any missing evidence. The CLI does not import manual orders. Close or reconcile them before switching modes.
 
 ## Move or remove
 
-Install from a clean starter with `node .software-factory/cli.mjs install ../target --apply`. For upgrades compare the portable files and review changes before replacing them. Existing packs are never silently upgraded. To add Claude Code to a previous installation with no Claude-specific entry, create a root `CLAUDE.md` containing `@AGENTS.md` on its own line. For separate existing instructions, follow the import rules in [Manual mode](#manual-mode). Check the diff and start a fresh session. The project profile and local order stay in place.
+Install from a clean starter with `node .software-factory/cli.mjs install ../target --apply`. For upgrades compare the portable files and review changes before replacing them. Existing packs are never silently upgraded. To add Claude Code to a previous installation with no Claude-specific entry, create a root `CLAUDE.md` containing `@AGENTS.md` on its own line. For separate existing instructions, follow the import rules in [Manual mode](#manual-mode). To upgrade an older dual-assistant install, compare the marked `AGENTS.md` block, add the direct coordinator import if missing, review the new portable files and add missing Claude skills as described above. Check the diff and start a fresh session. The project profile and local order stay in place.
 
-To detach, first preserve any profile and private history you want to keep. Remove only the coordinator block marked `software-factory-starter` in `AGENTS.md`, the import marked `software-factory-claude` in the Claude entry if added, and the portable files created by the installer. Keep any pre-existing imports. Preserve unrelated edits. No registry, installed service or external account needs cleanup.
+To detach, first preserve any profile and private history you want to keep. Remove only the coordinator block marked `software-factory-starter` in `AGENTS.md`, the import marked `software-factory-claude` in the Claude entry if added, the two Claude skills only if created by this installation, and the portable files created by the installer. Keep any pre-existing imports. Preserve unrelated edits. No registry, installed service or external account needs cleanup.

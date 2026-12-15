@@ -4,16 +4,34 @@ A reusable starting point for delivering software through one conversation. Tell
 
 The coordinator runs in your coding assistant. This repository provides instructions and an optional local workflow helper. The starter requires no separate service, API key or application framework. Opening a chat with the assistant starts the conversation. Cloning the repository alone does not run code.
 
+## Start with Claude Code
+
+You can start with one conversation. Use a fresh clone for each product. The starter also works in an existing checkout and keeps Codex support.
+
+```sh
+# Run from the directory containing the starter
+git clone --no-hardlinks ./software-factory-starter ./my-project
+cd my-project
+claude
+```
+
+Try these in Claude Code, one at a time. Plain language in your own language works too.
+
+| Your goal | What to type |
+| --- | --- |
+| Explore an idea without building it | `/factory-plan How would the team deliver an online puzzle game?` |
+| Discover the project and prepare its profile | `/factory setup` |
+| Implement a defined change | `/factory implement <the specific change you want>` |
+| Check progress without starting work | `/factory status` |
+| Continue from a different checkout | `/factory handoff` |
+
+**Working from your phone or in the cloud?** Read the [Claude Code and Projects guide](.software-factory/CLAUDE_CODE.md). Copy the [project instructions](.software-factory/CLAUDE_PROJECT.md) into your Claude Code Project. A cloud thread gets its own checkout. Local work orders and checks stay on the original machine.
+
 ## Start a new project
 
 1. Clone the starter into a new directory. Keep your original starter clean for the next project.
-2. Open the **new directory** in Codex, Claude Code or another assistant that reads `AGENTS.md`.
+2. Open the **new directory** in Claude Code, Codex or another assistant that reads `AGENTS.md`.
 3. Start the conversation in your language. For example, “Set up this project with me. Help me decide what the first useful outcome should be.”
-
-```sh
-# A local clone works without a hosting account. Run from the parent directory.
-git clone --no-hardlinks ./software-factory-starter ./my-project
-```
 
 The coordinator reads existing instructions, asks about the intended user and first outcome, then drafts a project profile and a way to verify success. You can start with an idea and no preferred stack. For a fresh product, replace this README with project documentation during setup if appropriate. Change the clone's origin to your own remote before pushing. The starter never creates remotes or pushes on your behalf.
 
@@ -32,15 +50,17 @@ You can also ask the coordinator in this starter to handle installation by givin
 
 The dry run lists changes for both assistants. The installer copies the portable playbook and helper to `.software-factory/`. It creates `AGENTS.md` or appends one marked section to it. It also creates or reuses the Claude Code entry described below. It leaves the host README, dependencies, application code, CI, Git history and remotes alone. A repeat install with matching files is a no-op. A different existing pack stops installation. No project profile, order history or sample app is copied.
 
-## Codex and Claude Code
+The installer also previews the two optional Claude skills. Existing host commands and skills keep their names and contents. If a name is reserved, use natural language instead. Review the diff, including the new files under `.claude/skills/`, before sharing them.
+
+## Claude Code and Codex
 
 Both assistants use the same [coordinator](.software-factory/COORDINATOR.md), project profile, risk rules and checks. Start a session in the project root and describe your goal in your preferred language. You can hand off an unfinished order in the same checkout by stopping the first assistant and asking the second to “Resume the current order, check the diff and tell me what remains.” Chat messages and tool permissions do not transfer. Use one writer at a time.
 
-- **Codex** follows `AGENTS.md`. In a fresh clone, **Claude Code** loads that same file via `@AGENTS.md` in [CLAUDE.md](CLAUDE.md). No synchronization step is needed.
+- **Codex** follows `AGENTS.md`. In a fresh clone, **Claude Code** loads that same file via `@AGENTS.md` in [CLAUDE.md](CLAUDE.md). The managed block imports the shared playbook directly. No synchronization step is needed.
 - If the host already has separate Claude instructions, installation preserves them and imports only the shared coordinator. It uses `.claude/CLAUDE.md` when that is the host's only project entry. An existing direct import of the shared file or `AGENTS.md` can be reused. Inspect unusual layouts or indirect imports in the dry run.
 - In a new Claude Code session, run `/context all` and look under **Memory files**. If project instructions are disabled by policy, the starter cannot override that policy. See [Claude Code's project memory and imports](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools).
 
-No global preferences, hooks, permissions or MCP servers are installed. For an older copy of the pack, see [upgrade instructions](.software-factory/OPERATIONS.md#move-or-remove).
+The project skills have no pre-approved tools. No global preferences, hooks, permissions or MCP servers are installed. For an older copy of the pack, see [upgrade instructions](.software-factory/OPERATIONS.md#move-or-remove).
 
 ## One loop across stacks
 
@@ -101,6 +121,8 @@ The default finish line is **locally verified work**. No command in the helper d
 node .software-factory/cli.mjs status
 node --test .software-factory/tests/*.test.mjs
 ```
+
+With Claude Code installed, run `node .software-factory/tests/claude-smoke.mjs` for a local instruction and command discovery check in a disposable repository. It makes no model request.
 
 An unused starter reports `needs-setup`. Tests run in temporary Git repositories. The installer leaves the starter's own tests out of host projects.
 

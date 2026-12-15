@@ -16,6 +16,7 @@ These are proposals for the reusable starter. They reserve no product ADR number
 - [SF-0001 · Offline checks](starter/SF-0001-offline-checks.md)
 - [SF-0002 · Authority per operation](starter/SF-0002-operation-authority.md)
 - [SF-0003 · Release and recovery](starter/SF-0003-release-and-recovery.md)
+- [SF-0004 · Claude coordinator and cloud handoffs](starter/SF-0004-claude-coordinator.md)
 
 ## Example
 

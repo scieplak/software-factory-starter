@@ -49,6 +49,24 @@ export function snapshot(root) {
   const paths = trackedAndNew(root);
   return Object.fromEntries(paths.map(path => [path, fileHash(join(root, path))]).filter(([, hash]) => hash));
 }
+function loadState(file) {
+  const state = fs.lstatSync(file, { throwIfNoEntry: false }) ? JSON.parse(regularFile(file)) :
+    { version: 1, active: null, history: [] };
+  ensure(state.version === 1 && Array.isArray(state.history), 'Unsupported state. Preserve it for review.');
+  return state;
+}
+
+// Atomic saves let read-only clients inspect a snapshot without creating local
+// files in a clean clone. Reject a known in-progress writer.
+export function readState(workspace) {
+  const local = join(workspace, 'local');
+  const current = fs.lstatSync(local, { throwIfNoEntry: false });
+  ensure(!current || current.isDirectory(), 'Expected a local directory, not a symlink.');
+  ensure(!fs.lstatSync(join(local, 'lock'), { throwIfNoEntry: false }),
+    'Coordinator busy. See OPERATIONS.md before recovering a stale lock.');
+  return loadState(join(local, 'state.json'));
+}
+
 export function serialized(workspace, action) {
   const local = join(workspace, 'local');
   if (!fs.existsSync(local)) fs.mkdirSync(local, { mode: 0o700 });
@@ -60,9 +78,7 @@ export function serialized(workspace, action) {
   }
   try {
     const file = join(local, 'state.json');
-    const state = fs.existsSync(file) ? JSON.parse(regularFile(file)) :
-      { version: 1, active: null, history: [] };
-    ensure(state.version === 1 && Array.isArray(state.history), 'Unsupported state. Preserve it for review.');
+    const state = loadState(file);
     return action(state, () => atomicJSON(file, state));
   } finally { fs.rmdirSync(lock); }
 }
