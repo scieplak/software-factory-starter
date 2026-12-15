@@ -17,6 +17,12 @@ These are proposals for the reusable starter. They reserve no product ADR number
 - [SF-0002 · Authority per operation](starter/SF-0002-operation-authority.md)
 - [SF-0003 · Release and recovery](starter/SF-0003-release-and-recovery.md)
 - [SF-0004 · Claude coordinator and cloud handoffs](starter/SF-0004-claude-coordinator.md)
+- [SF-0005 · GitHub as the factory control plane](starter/SF-0005-github-control-plane.md)
+- [SF-0006 · Generic core, profile contract and one reference profile](starter/SF-0006-core-contract-profile.md)
+- [SF-0007 · Agents hold no privileged access](starter/SF-0007-agent-access-tiers.md)
+- [SF-0008 · Stolik pilot before generalising](starter/SF-0008-stolik-pilot.md)
+
+SF-0005 to SF-0008 describe the proposed direction summarised in the [factory operating model](../factory/operating-model.md).
 
 ## Example
 
